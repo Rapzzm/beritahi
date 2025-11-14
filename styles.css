@@ -1,0 +1,438 @@
+/* styles.css - cleaned and consolidated (updated for button/logo dark-mode fixes + category badges) */
+
+/* Theme variables */
+:root {
+  --bg: #f4f7fb;
+  --page-gradient-from: #f7fbff;
+  --card: #ffffff;
+  --card-contrast: #fbfdff;
+  --accent1: #6c5ce7;
+  --accent2: #00b894;
+  --text: #0f1720;
+  --muted: #6b7280;
+  --shadow: 0 8px 30px rgba(16,24,40,0.08);
+  --radius: 12px;
+  --input-bg: #ffffff;
+  --input-border: rgba(15,23,36,0.06);
+  --modal-overlay: rgba(2,6,23,0.45);
+  --modal-bg: var(--card);
+  --footer-bg: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.4));
+  --footer-border: rgba(15,23,36,0.04);
+
+  /* Button defaults */
+  --btn-gradient: linear-gradient(90deg,var(--accent1), #5c7cfa);
+  --btn-color: #ffffff;
+  --btn-shadow: 0 8px 20px rgba(92,124,250,0.18);
+  --btn-focus: 0 0 0 4px rgba(99,102,241,0.12);
+}
+:root[data-theme="dark"], body[data-theme="dark"], html[data-theme="dark"] {
+  --bg: #0b1830;
+  --page-gradient-from: #0b1830;
+  --card: #111828;
+  --card-contrast: #0d1624;
+  --accent1: #7c9cff;
+  --accent2: #34d399;
+  --text: #e6eef8;
+  --muted: #9aa6bd;
+  --shadow: 0 8px 30px rgba(2,6,23,0.6);
+  --input-bg: #0b1626;
+  --input-border: rgba(255,255,255,0.06);
+  --modal-overlay: rgba(2,6,23,0.72);
+  --modal-bg: var(--card);
+  --footer-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+  --footer-border: rgba(255,255,255,0.03);
+
+  /* button overrides for dark */
+  --btn-gradient: linear-gradient(90deg,#3b82f6,#6c5ce7);
+  --btn-color: #ffffff;
+  --btn-shadow: 0 8px 24px rgba(59,130,246,0.12);
+  --btn-focus: 0 0 0 4px rgba(99,102,241,0.09);
+}
+
+/* Base */
+* { box-sizing: border-box; }
+html,body { height:100%; }
+body {
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg,var(--page-gradient-from) 0%, var(--bg) 100%);
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.45;
+}
+
+/* layout container */
+.container{ max-width:1000px; margin:0 auto; padding:20px; }
+
+/* header */
+.site-header{
+  background: rgba(255,255,255,0.8);
+  border-bottom: 1px solid rgba(15,23,36,0.06);
+  position: sticky; top:8px; z-index:60; margin:8px 0;
+  backdrop-filter: blur(6px); border-radius:14px;
+}
+:root[data-theme="dark"] .site-header, body[data-theme="dark"] .site-header {
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.header-row{ display:flex; gap:12px; align-items:center; justify-content:space-between; }
+
+/* Logo: add subtle pill in dark mode for contrast */
+.logo{
+  margin:0;
+  font-size:1.3rem;
+  color:var(--accent1);
+  font-weight:700;
+  padding:4px 8px;
+  border-radius:8px;
+  background: transparent;
+  transition: background .15s ease, color .15s ease;
+}
+body[data-theme="dark"] .logo,
+:root[data-theme="dark"] .logo {
+  background: rgba(255,255,255,0.04);
+  color: var(--accent1);
+}
+
+/* controls */
+.controls{ display:flex; gap:10px; align-items:center; }
+select, input[type="search"]{
+  padding:10px 12px; border-radius:10px; border:1px solid var(--input-border);
+  background:var(--input-bg); color:var(--text); min-width:160px;
+}
+
+/* Button base (applies to login/modal controls too) */
+.btn{
+  background: var(--btn-gradient);
+  color: var(--btn-color);
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: var(--btn-shadow);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover{ transform: translateY(-3px); opacity: 0.98; }
+.btn:active{ transform: translateY(-1px); }
+.btn:focus{ outline: none; box-shadow: var(--btn-focus); }
+
+/* Icon buttons - ensure visible background and border on both themes */
+.btn-icon{
+  padding:8px;
+  width:44px;
+  height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+  background: linear-gradient(90deg,#fff,#f7f9fc);
+  color: var(--accent1);
+  border: 1px solid rgba(92,124,250,0.08);
+  box-shadow: none;
+  transition: transform .12s ease, background .12s ease, color .12s ease;
+}
+.btn-icon:hover{ transform: translateY(-2px); background: linear-gradient(90deg,#fff,#f1f5f9); }
+:root[data-theme="dark"] .btn-icon,
+body[data-theme="dark"] .btn-icon {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  color: var(--accent1);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Outline button */
+.btn-outline{
+  background: transparent;
+  color: var(--accent1);
+  border: 1px solid rgba(92,124,250,0.12);
+  box-shadow: none;
+}
+.btn-outline:hover{
+  background: rgba(92,124,250,0.06);
+}
+
+/* Ghost button (secondary subtle) */
+.btn-ghost{
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid rgba(15,23,36,0.06);
+}
+:root[data-theme="dark"] .btn-ghost,
+body[data-theme="dark"] .btn-ghost {
+  color: var(--muted);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.btn-ghost:hover{ background: rgba(0,0,0,0.04); color: var(--text); }
+
+/* Delete button (strong call-to-action) */
+.btn-delete{
+  background: linear-gradient(90deg,#ff6b6b,#ff4d4f);
+  color: #fff;
+  border: 1px solid rgba(204,59,59,0.9);
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(255,77,79,0.16);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+.btn-delete:hover{ transform: translateY(-3px); box-shadow: 0 16px 40px rgba(255,77,79,0.26); }
+.btn-delete:focus{ outline:none; box-shadow: 0 0 0 4px rgba(255,77,79,0.12); }
+
+/* Floating action button (FAB) */
+.fab{
+  background: linear-gradient(135deg,var(--accent2), #2ecc71);
+  color:#fff;
+  border:none;
+  width:56px; height:56px;
+  border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.fab:hover{ transform: translateY(-4px); box-shadow: 0 24px 50px rgba(0,0,0,0.22); }
+.fab:focus{ outline:none; box-shadow: 0 0 0 6px rgba(52,211,153,0.12); }
+
+/* Ensure small control buttons visible */
+.controls .btn, .controls .btn-icon, .controls .btn-ghost { min-width: 40px; padding: 8px 10px; }
+
+/* Accessibility: visible focus for keyboard users */
+.btn:focus-visible, .btn-icon:focus-visible, .btn-outline:focus-visible, .btn-ghost:focus-visible, .btn-delete:focus-visible, .fab:focus-visible{
+  outline: none;
+  box-shadow: var(--btn-focus);
+}
+
+/* hero */
+.hero{ margin-top:16px; }
+.hero-article{
+  background: linear-gradient(90deg,var(--card),var(--card-contrast));
+  border-radius:var(--radius); padding:18px; display:flex; gap:18px; align-items:center;
+  box-shadow:var(--shadow); overflow:hidden;
+}
+.hero-article img{ width:280px; height:160px; object-fit:cover; border-radius:10px; flex-shrink:0; }
+
+/* list */
+.article-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-top:18px; }
+.card{
+  background:var(--card); border-radius:14px; padding:12px; box-shadow:0 8px 22px rgba(16,24,40,0.06);
+  display:flex; flex-direction:column; gap:10px;
+  transition: transform .12s ease, box-shadow .12s ease;
+  border:1px solid rgba(15,23,36,0.03);
+}
+.card img{ width:100%; height:150px; object-fit:cover; border-radius:10px; }
+
+/* meta layout */
+.card .meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.card .meta .category {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.04);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.card .meta .uploader {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+@media (max-width:420px){
+  .card .meta { gap:8px; }
+  .card .meta .category { padding:6px 8px; font-size:0.85rem; }
+  .card .meta .uploader { font-size:0.85rem; }
+}
+
+/* category badges and modal tag */
+.category-badge, .category-tag {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:0.85rem;
+  white-space:nowrap;
+  border:1px solid transparent;
+}
+.category-badge.fallback,
+.category-tag.fallback {
+  background: rgba(0,0,0,0.04);
+  color: inherit;
+}
+
+/* modal */
+.modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:var(--modal-overlay); padding:20px; z-index:120; }
+.modal[aria-hidden="false"]{ display:flex; }
+.modal-content{ background:var(--modal-bg); width:100%; max-width:920px; max-height:90vh; overflow:auto; border-radius:14px; padding:20px; position:relative; box-shadow:0 18px 60px rgba(2,6,23,0.35); }
+.close{ position:absolute; right:12px; top:8px; border:none; background:transparent; font-size:28px; cursor:pointer; color:var(--muted); }
+
+/* modal form specific - ensure buttons inside modal show primary/ghost correctly */
+.modal-content .btn { box-shadow: none; }
+.modal-content .btn:hover { box-shadow: var(--btn-shadow); }
+
+/* form fields */
+.form label{ display:block; margin-bottom:10px; color:var(--muted); }
+.form input, .form textarea{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--input-border); margin-top:6px; background:var(--input-bg); color:var(--text); }
+
+/* floating add */
+.fab{ position:fixed; right:22px; bottom:22px; width:56px; height:56px; border-radius:999px; font-size:28px; line-height:56px; text-align:center; border:none; background:linear-gradient(135deg,var(--accent2), #2ecc71); color:#fff; box-shadow: 0 18px 40px rgba(0,0,0,0.18); cursor:pointer; z-index:70; }
+
+/* footer */
+.site-footer{ margin-top:30px; padding:20px 0 36px; color:var(--muted); }
+.footer-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding:16px; background:var(--footer-bg); border-radius:12px; border:1px solid var(--footer-border); }
+
+/* ---------- CHIP STYLES ---------- */
+
+/* panel around chips */
+.category-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; padding:8px; border-radius:10px; }
+/* each chip */
+.category-chips .chip{
+  padding:8px 12px; border-radius:20px; cursor:pointer; font-weight:600; font-size:0.95rem;
+  border:1px solid rgba(0,0,0,0.06);
+  transition: transform .08s ease, box-shadow .12s ease;
+  min-height:36px; display:inline-flex; align-items:center; justify-content:center;
+}
+.category-chips .chip:hover{ transform: translateY(-2px); }
+.category-chips .chip.selected{ color:#fff !important; box-shadow: 0 8px 24px rgba(0,0,0,0.12); border-color:transparent; }
+
+/* hint text */
+.category-chips-hint { display:block; margin-top:6px; color:var(--muted); font-size:0.85rem; }
+
+/* responsive */
+@media (max-width:800px){
+  .hero-article{ flex-direction:column; align-items:flex-start; }
+  .hero-article img{ width:100%; height:180px; }
+  .controls{ flex-wrap:wrap; }
+  .container{ padding:12px; }
+  .footer-grid{ grid-template-columns:1fr; }
+}
+
+/* Editor toolbar (buttons) */
+.editor-toolbar {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+.editor-btn {
+  padding:6px 10px;
+  border-radius:8px;
+  background: transparent;
+  border:1px solid var(--input-border);
+  color: var(--text);
+  cursor:pointer;
+  font-weight:700;
+  min-width:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.editor-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+:root[data-theme="dark"] .editor-btn,
+body[data-theme="dark"] .editor-btn {
+  border:1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+  color: var(--text);
+}
+.editor-hint { color: var(--muted); font-size:0.9rem; margin-left:6px; }
+
+/* Smaller visual tweaks for toolbar on narrow screens */
+@media (max-width:480px){
+  .editor-btn { padding:6px 8px; min-width:36px; font-size:0.95rem; }
+  .editor-hint { display:block; margin-top:6px; width:100%; color:var(--muted); font-size:0.85rem; }
+}
+
+/* Artikel: jaga jarak antar paragraf sesuai input penulis */
+.article-paragraph {
+  margin: 0 0 1rem 0;     /* jarak antar paragraf, ubah 1rem sesuai kebutuhan */
+  line-height: 1.65;
+}
+
+/* sedikit penyesuaian di modal */
+.modal-content .article-paragraph { margin-bottom: 1.1rem; }
+
+/* Ensure <strong>, <em>, <u>, and size spans look good inside modal/article */
+.modal-content strong, article strong { font-weight:700; }
+.modal-content em, article em { font-style: italic; }
+.modal-content u, article u { text-decoration: underline; }
+
+/* size mapping classes (in case we want to use CSS classes instead of inline style) */
+.size-large { font-size:1.25em; }
+.size-small { font-size:0.9em; }
+
+/* Search toggle — tampil seperti .btn-icon (kotak/outline + shadow seperti tombol mode malam) */
+.search-container { position: relative; display: inline-flex; align-items: center; gap:6px; }
+
+/* Ikon pencarian: kotak, border, gradient, shadow, fokus */
+.search-toggle-btn {
+  background: linear-gradient(90deg,#fff,#f7f9fc);
+  color: var(--accent1);
+  border: 1px solid rgba(92,124,250,0.12);
+  padding: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--btn-shadow, 0 8px 20px rgba(92,124,250,0.18));
+  transition: transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+
+/* hover / active */
+.search-toggle-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg,#fff,#f1f5f9);
+  box-shadow: 0 12px 30px rgba(92,124,250,0.14);
+}
+.search-toggle-btn:active { transform: translateY(-1px); }
+
+/* focus-visible (keyboard focus) */
+.search-toggle-btn:focus {
+  outline: none;
+  box-shadow: var(--btn-focus, 0 0 0 6px rgba(99,102,241,0.12));
+  border-color: rgba(92,124,250,0.22);
+}
+
+/* Dark theme variant (match .btn-icon dark style) */
+:root[data-theme="dark"] .search-toggle-btn,
+body[data-theme="dark"] .search-toggle-btn {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  color: var(--accent1);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: var(--btn-shadow, 0 8px 20px rgba(59,130,246,0.12));
+}
+
+/* Hidden input styling + expanded state (keep as before) */
+#searchInput{
+  display:none;
+  width:0;
+  opacity:0;
+  transition: width .18s ease, opacity .12s ease;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid var(--input-border);
+  background:var(--input-bg);
+  color:var(--text);
+}
+.search-visible #searchInput {
+  display:inline-block;
+  width:180px;
+  opacity:1;
+}
+@media (max-width:420px){
+  .search-visible #searchInput { width:140px; }
+}

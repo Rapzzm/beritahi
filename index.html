@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BeritaSaku — Modern</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* quick styles for the compact search toggle (can be moved to styles.css) */
+    .search-container { position: relative; display: inline-flex; align-items: center; gap:6px; }
+    .search-toggle-btn{
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .search-toggle-btn:focus{ outline: none; box-shadow: 0 0 0 4px rgba(99,102,241,0.12); }
+
+    /* hidden input initially */
+    #searchInput{ display:none; width:0; opacity:0; transition: width .18s ease, opacity .12s ease; padding:8px 10px; border-radius:10px; border:1px solid rgba(15,23,36,0.06); background:var(--input-bg); color:var(--text); }
+    .search-visible #searchInput { display:inline-block; width:180px; opacity:1; }
+    @media (max-width:420px){
+      .search-visible #searchInput { width:140px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <h1 class="logo">BeritaSaku</h1>
+
+      <div class="controls">
+        <select id="categoryFilter" aria-label="Filter kategori">
+          <option value="all">Semua Kategori</option>
+        </select>
+
+        <button id="themeToggle" class="btn btn-icon" aria-label="Toggle theme" title="Mode Gelap/Terang">🌙</button>
+
+        <!-- Compact search: icon only, expand to input when clicked -->
+        <div id="searchContainer" class="search-container" aria-expanded="false">
+          <button id="searchToggleBtn" class="search-toggle-btn" aria-label="Cari berita" title="Cari berita">🔍</button>
+          <input id="searchInput" type="search" placeholder="Cari berita..." aria-label="Cari berita" />
+        </div>
+
+        <button id="loginBtn" class="btn btn-icon" aria-label="Masuk Admin" title="Masuk Admin">👤</button>
+        <button id="logoutBtn" class="btn btn-ghost" style="display:none" title="Keluar Admin">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+    <section class="article-list" id="articleList" aria-live="polite">
+      <!-- Kartu artikel akan di-render di sini -->
+    </section>
+
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="btn">Muat lebih banyak</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-about">
+        <h3>BeritaSaku</h3>
+        <p class="muted">Portal berita lokal dengan fokus pada teknologi, ekonomi, budaya, dan lingkungan. Menyajikan berita yang ringkas dan mudah dibaca.</p>
+      </div>
+      <div class="footer-contact">
+        <h4>Kontak</h4>
+        <p>Alamat: Jl. Merdeka No. 12, Jakarta, Indonesia</p>
+        <p>Email: <a href="mailto:info@beritasaku.example">info@beritasaku.example</a></p>
+        <p>Telepon: <a href="tel:+62211234567">+62 21 1234 567</a></p>
+      </div>
+      <div class="footer-info">
+        <h4>Tentang</h4>
+        <p class="muted">BeritaSaku adalah contoh situs berita statis untuk demonstrasi antarmuka dan fitur admin sederhana. Data disimpan pada browser (localStorage).</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small>&copy; <span id="year"></span> BeritaSaku — Contoh website berita sederhana</small>
+    </div>
+  </footer>
+
+  <!-- Modal detail artikel -->
+  <div id="articleModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <button id="closeModal" class="close" aria-label="Tutup">&times;</button>
+      <article id="modalArticle"></article>
+    </div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div id="loginModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="loginTitle">
+    <div class="modal-content small">
+      <button id="closeLogin" class="close" aria-label="Tutup">&times;</button>
+      <h2 id="loginTitle">Login Admin</h2>
+      <form id="loginForm" class="form" novalidate>
+        <label>
+          Username
+          <input id="loginUsername" required placeholder="Masukkan username" />
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" type="password" required placeholder="Masukkan password" />
+        </label>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="submit" class="btn">Masuk</button>
+          <button type="button" id="cancelLogin" class="btn btn-ghost">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Berita (admin) -->
+  <div id="adminModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="adminTitle">
+    <div class="modal-content large">
+      <button id="closeAdmin" class="close" aria-label="Tutup">&times;</button>
+      <h2 id="adminTitle">Tambah Berita</h2>
+      <form id="articleForm" class="form" novalidate>
+        <label>
+          Judul (wajib)
+          <input id="artTitle" required />
+        </label>
+
+        <label>
+          Kategori (pilih 1–3) — mode Android (ketuk untuk memilih)
+          <div id="artCategory" class="category-chips" role="listbox" aria-multiselectable="true" aria-label="Pilih Kategori"></div>
+          <small class="muted">Ketuk kategori untuk memilih. Maks 3, minimal 1.</small>
+        </label>
+
+        <label>
+          Gambar (URL) — masukkan 1 atau 2 URL dipisah koma/enter (opsional jika upload file)
+          <input id="artImageUrl" placeholder="https://... (boleh 1 atau 2, pisahkan newline atau koma)" />
+        </label>
+        <label>
+          Atau Upload Gambar (wajib jika tidak mengisi URL) — maksimal 2 file
+          <input id="artImageFile" type="file" accept="image/*" multiple />
+        </label>
+        
+        <!-- Editor toolbar: Bold, Italic, Underline, Size+, Size- -->
+        <div class="editor-toolbar" aria-hidden="false" role="toolbar" aria-label="Editor formatting">
+          <button type="button" id="boldBtn" class="editor-btn" title="Bold (wrap dengan *)"><strong>B</strong></button>
+          <button type="button" id="italicBtn" class="editor-btn" title="Italic (wrap dengan _)"><em>I</em></button>
+          <button type="button" id="underlineBtn" class="editor-btn" title="Underline (wrap dengan ~)"><u>U</u></button>
+          <button type="button" id="sizeUpBtn" class="editor-btn" title="Size + (besar)">A+</button>
+          <button type="button" id="sizeDownBtn" class="editor-btn" title="Size - (kecil)">A−</button>
+          <div class="editor-hint">Pilih teks lalu tekan tombol (atau letakkan kursor untuk memilih kata)</div>
+        </div>
+
+        <label>
+          Konten (teks biasa atau HTML jika diizinkan) (wajib)
+          <textarea id="artContent" rows="10" placeholder="Tulis isi artikel di sini. Gunakan Enter dua kali untuk paragraf baru."></textarea>
+        </label>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="submit" class="btn">Simpan</button>
+          <button type="button" id="cancelAdmin" class="btn btn-ghost">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button id="fabAdd" title="Tambah Berita" class="fab" style="display:none">＋</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
